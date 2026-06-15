@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Riscos Corporativo ABRA 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Epilogue:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --black:#090909; --surf:#121212; --card:#181818; --risk:#111;
+  --pink:#E5194F; --pink-lo:rgba(229,25,79,.12); --pink-md:rgba(229,25,79,.3);
+  --white:#F0F0F0; --dim:#777; --muted:#3A3A3A; --border:rgba(255,255,255,.055);
+  --abra:#E5194F; --gol:#FFB800; --avi:#5B4AE8; --wam:#00B4A6;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.984)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+html,body{height:100%;background:var(--black);color:var(--white);font-family:'Epilogue',sans-serif}
+body{display:flex;flex-direction:column}
+
+/* ══════════════════════════════════════════════
+   TOP NAV
+══════════════════════════════════════════════ */
+.topnav{
+  display:flex;align-items:stretch;height:48px;
+  background:#0E0E0E;border-bottom:1px solid var(--border);
+  padding:0 32px;gap:0;flex-shrink:0;position:sticky;top:0;z-index:50
+}
+.nav-brand{
+  display:flex;align-items:center;gap:10px;
+  padding-right:28px;border-right:1px solid var(--border);margin-right:8px
+}
+.nav-brand-logo{
+  width:32px;height:20px;background:var(--pink);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:11px;color:#fff;letter-spacing:.5px
+}
+.nav-brand-name{font-size:11px;font-weight:600;color:var(--white);letter-spacing:.5px}
+.nav-tab{
+  display:flex;align-items:center;gap:7px;padding:0 18px;
+  font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.5px;
+  border-bottom:2px solid transparent;cursor:pointer;
+  transition:color .2s,border-color .2s;white-space:nowrap;user-select:none
+}
+.nav-tab:hover{color:var(--white)}
+.nav-tab.active{color:var(--white);border-bottom-color:var(--pink)}
+.nav-tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ══════════════════════════════════════════════
+   PAGES
+══════════════════════════════════════════════ */
+.page{display:none;flex:1;overflow-y:auto;animation:fadeIn .3s ease both}
+.page.active{display:block}
+
+/* ══════════════════════════════════════════════
+   RISK MAP PAGE
+══════════════════════════════════════════════ */
+.map-wrap{padding:36px 36px 52px}
+
+.header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:36px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.kicker{font-size:9.5px;font-weight:700;letter-spacing:3.5px;text-transform:uppercase;color:var(--pink);margin-bottom:9px}
+.title{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:1.5px;line-height:.92}
+.title em{color:var(--pink);font-style:normal}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.stats{display:flex;gap:22px}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--pink);line-height:1}
+.stat-label{font-size:8.5px;font-weight:300;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+.legend{display:flex;align-items:center;gap:10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--dim)}
+.leg-chip{height:15px;padding:0 7px;border-radius:3px;display:flex;align-items:center;font-size:7px;font-weight:800;letter-spacing:.3px}
+.leg-chip.abra{background:var(--abra);color:#fff}
+.leg-chip.gol {background:var(--gol); color:#000}
+.leg-chip.avi {background:var(--avi); color:#fff}
+.leg-chip.wam {background:var(--wam); color:#fff}
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:11px}
+.card{background:var(--card);border-radius:8px;border:1px solid var(--border);overflow:hidden;transition:border-color .22s,box-shadow .22s}
+.card:hover{border-color:var(--pink-md);box-shadow:0 0 22px rgba(229,25,79,.07)}
+.card-head{background:var(--surf);padding:12px 13px 10px;border-bottom:2px solid var(--pink)}
+.card-num{font-family:'Bebas Neue',sans-serif;font-size:9.5px;letter-spacing:2px;color:var(--pink);margin-bottom:3px}
+.card-title{font-size:11px;font-weight:700;color:var(--white);line-height:1.28}
+.risks{padding:8px 8px 10px;display:flex;flex-direction:column;gap:5px}
+
+.risk{
+  background:var(--risk);border-radius:5px;padding:8px 9px;
+  border-left:2.5px solid var(--pink);cursor:pointer;
+  transition:background .15s,transform .15s;position:relative
+}
+.risk:hover{background:#1A1A1A;transform:translateX(3px)}
+.risk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+.risk-text{font-size:10px;font-weight:400;color:#C0C0C0;line-height:1.38;flex:1}
+.co-chips{display:flex;gap:2px;flex-shrink:0;margin-top:1px}
+.co-chip{
+  height:12px;padding:0 4px;border-radius:2px;
+  font-size:6px;font-weight:800;letter-spacing:.2px;
+  display:flex;align-items:center;opacity:.15;transition:opacity .18s
+}
+.co-chip.active{opacity:1}
+.co-chip.abra{background:var(--abra);color:#fff}
+.co-chip.gol {background:var(--gol); color:#000}
+.co-chip.avi {background:var(--avi); color:#fff}
+.co-chip.wam {background:var(--wam); color:#fff}
+
+.footer-map{margin-top:24px;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.footer-copy{font-size:9px;font-weight:300;color:var(--muted);line-height:1.8}
+.footer-copy strong{color:var(--pink);font-weight:600}
+.ftag{font-size:8px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--pink);border:1px solid var(--pink-md);padding:4px 11px;border-radius:20px}
+
+/* ══════════════════════════════════════════════
+   CANVAS & METHODOLOGY PAGES
+══════════════════════════════════════════════ */
+.canvas-wrap{padding:36px 36px 52px; max-width: 1400px; margin: 0 auto;}
+.canvas-tabs{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+.ctab{
+  display:flex;align-items:center;gap:8px;padding:9px 20px;
+  border-radius:8px;border:1px solid var(--border);
+  font-size:11px;font-weight:700;color:var(--dim);cursor:pointer;
+  transition:all .2s;letter-spacing:.4px;background:var(--card)
+}
+.ctab:hover{border-color:rgba(255,255,255,.15);color:var(--white)}
+.ctab.active{color:var(--white);border-color:transparent}
+.ctab.active.c-abra{background:var(--abra);border-color:var(--abra)}
+.ctab.active.c-gol {background:var(--gol); border-color:var(--gol); color:#000}
+.ctab.active.c-avi {background:var(--avi); border-color:var(--avi)}
+.ctab.active.c-wam {background:var(--wam); border-color:var(--wam)}
+.ctab-swatch{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.ctab-swatch.abra{background:var(--abra)}
+.ctab-swatch.gol {background:var(--gol)}
+.ctab-swatch.avi {background:var(--avi)}
+.ctab-swatch.wam {background:var(--wam)}
+
+.canvas-panel{display:none;animation:fadeUp .3s ease both}
+.canvas-panel.active{display:block}
+
+/* canvas header */
+.cv-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.cv-brand{display:flex;align-items:center;gap:16px}
+.cv-logo{height:48px;width:90px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;flex-shrink:0}
+.cv-logo.abra{background:var(--abra);color:#fff}
+.cv-logo.gol {background:var(--gol); color:#000}
+.cv-logo.avi {background:var(--avi); color:#fff}
+.cv-logo.wam {background:var(--wam); color:#fff}
+.cv-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;line-height:1}
+.cv-tagline{font-size:11px;color:var(--dim);margin-top:4px;font-style:italic}
+.cv-badges{display:flex;flex-wrap:wrap;gap:7px;align-items:flex-start}
+.cv-badge{font-size:9px;font-weight:600;padding:4px 11px;border-radius:20px;border:1px solid;letter-spacing:.5px}
+
+/* canvas grid */
+.cv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.cv-grid.two{grid-template-columns:repeat(2,1fr)}
+.cv-block{background:var(--card);border-radius:10px;border:1px solid var(--border);padding:24px 28px}
+.cv-block-full{grid-column:1/-1}
+.cv-block-label{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--pink);margin-bottom:14px}
+.cv-block-label.gol {color:var(--gol)}
+.cv-block-label.avi {color:var(--avi)}
+.cv-block-label.wam {color:var(--wam)}
+.cv-text{font-size:12px;color:#B0B0B0;line-height:1.65}
+.cv-list{display:flex;flex-direction:column;gap:6px}
+.cv-list-item{font-size:11px;color:#B0B0B0;line-height:1.45;display:flex;gap:8px}
+.cv-list-item::before{content:'—';color:var(--pink);flex-shrink:0;font-weight:300}
+.cv-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cv-stat{background:var(--surf);border-radius:7px;padding:12px 14px;border:1px solid var(--border)}
+.cv-stat-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--white);letter-spacing:.5px;line-height:1}
+.cv-stat-lbl{font-size:9px;color:var(--dim);margin-top:3px;line-height:1.3}
+.cv-risk-list{display:flex;flex-direction:column;gap:5px}
+.cv-risk-chip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surf);border-radius:5px;padding:8px 11px;
+  font-size:10px;color:#B8B8B8;border-left:3px solid var(--pink)
+}
+
+/* ══════════════════════════════════════════════
+   TOOLTIP
+══════════════════════════════════════════════ */
+.tt{
+  position:fixed;z-index:600;pointer-events:none;
+  background:#1C1C1C;border:1px solid rgba(229,25,79,.38);
+  border-radius:9px;padding:13px 15px;width:285px;
+  box-shadow:0 14px 48px rgba(0,0,0,.8);
+  opacity:0;transform:translateY(8px) scale(.97);
+  transition:opacity .15s ease,transform .15s ease
+}
+.tt.show{opacity:1;transform:translateY(0) scale(1)}
+.tt-theme{font-size:8px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--pink);margin-bottom:5px}
+.tt-title{font-size:11.5px;font-weight:700;color:var(--white);line-height:1.3;margin-bottom:8px}
+.tt-body{font-size:10px;color:#AAA;line-height:1.55}
+.tt-cos{display:flex;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+.tt-chip{height:14px;padding:0 8px;border-radius:3px;font-size:7px;font-weight:800;display:flex;align-items:center;opacity:.2}
+.tt-chip.active{opacity:1}
+.tt-chip.abra{background:var(--abra);color:#fff}
+.tt-chip.gol {background:var(--gol); color:#000}
+.tt-chip.avi {background:var(--avi); color:#fff}
+.tt-chip.wam {background:var(--wam); color:#fff}
+.tt-hint{font-size:8px;color:var(--muted);margin-top:7px;padding-top:6px;border-top:1px solid rgba(255,255,255,.05);font-style:italic}
+
+/* ══════════════════════════════════════════════
+   OVERLAY + PANEL (RISK CARD)
+══════════════════════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s ease both}
+.overlay.open{display:flex}
+.float-close{position:fixed;top:16px;right:20px;z-index:300;width:36px;height:36px;border-radius:50%;background:var(--pink);border:none;color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5);transition:transform .14s;font-family:sans-serif}
+.float-close:hover{transform:scale(1.1)}
+
+.panel{background:#161616;border:1px solid rgba(229,25,79,.2);border-radius:13px;width:100%;max-width:960px;max-height:90vh;overflow-y:auto;animation:panelIn .26s ease both;box-shadow:0 30px 80px rgba(0,0,0,.75)}
+.panel::-webkit-scrollbar{width:4px}
+.panel::-webkit-scrollbar-thumb{background:var(--pink);border-radius:2px}
+
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 26px 16px;border-bottom:1px solid rgba(255,255,255,.06);gap:14px;position:sticky;top:0;background:#161616;z-index:5;border-radius:13px 13px 0 0}
+.p-theme{font-size:8.5px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--pink);margin-bottom:6px}
+.p-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.5px;line-height:1.05;color:var(--white);margin-bottom:11px}
+.p-cos{display:flex;gap:6px;flex-wrap:wrap}
+.p-co{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;font-size:9.5px;font-weight:700;border:1px solid;opacity:.25;transition:opacity .18s}
+.p-co.active{opacity:1}
+.p-co.abra{border-color:var(--abra);color:var(--abra);background:rgba(229,25,79,.07)}
+.p-co.gol {border-color:var(--gol); color:var(--gol); background:rgba(255,184,0,.07)}
+.p-co.avi {border-color:var(--avi); color:var(--avi); background:rgba(91,74,232,.1)}
+.p-co.wam {border-color:var(--wam); color:var(--wam); background:rgba(0,180,166,.07)}
+.p-co-dot{width:7px;height:7px;border-radius:2px}
+.p-co.abra .p-co-dot{background:var(--abra)} .p-co.gol .p-co-dot{background:var(--gol)} .p-co.avi .p-co-dot{background:var(--avi)} .p-co.wam .p-co-dot{background:var(--wam)}
+.close-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);color:#bbb;font-size:16px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .18s}
+.close-btn:hover{background:var(--pink);color:#fff}
+
+.panel-body{padding:20px 26px 26px;display:flex;flex-direction:column;gap:20px}
+.p-label{font-size:8.5px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--pink);margin-bottom:9px}
+.p-summary{font-size:11.5px;color:#999;line-height:1.65;padding:12px 15px;background:#1A1A1A;border-radius:7px;border-left:3px solid var(--pink)}
+
+.impact-list{display:flex;flex-direction:column;gap:6px}
+.impact-item{display:flex;align-items:flex-start;gap:9px;background:#1A1A1A;border-radius:6px;padding:9px 13px;font-size:10.5px;color:#C0C0C0;line-height:1.42}
+.impact-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+/* 2 col lower */
+.p-lower{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+.factors-list{display:flex;flex-direction:column;gap:5px}
+.factor-item{background:#1A1A1A;border-radius:5px;padding:8px 11px;font-size:10px;color:#B0B0B0;line-height:1.38;border-left:2px solid rgba(229,25,79,.3)}
+
+.aaa-wrap{display:flex;flex-direction:column;gap:13px}
+.aaa-sublabel{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.aaa-sublabel.aten{color:#22C55E}
+.aaa-sublabel.agra{color:#E5194F}
+.aaa-sublabel.opor{color:#63B3ED}
+.aaa-list{display:flex;flex-direction:column;gap:4px}
+.aaa-item{border-radius:5px;padding:7px 10px 7px 9px;font-size:10px;line-height:1.4;border-left:2.5px solid}
+.aaa-item.aten{background:rgba(34,197,94,.07); border-color:#22C55E;color:#a8e6b8}
+.aaa-item.agra{background:rgba(229,25,79,.07); border-color:#E5194F;color:#e8aab6}
+.aaa-item.opor{background:rgba(99,179,237,.07);border-color:#63B3ED;color:#a8c8e8}
+
+/* ── HEATMAP 5×5 (fixed) ── */
+.hm-outer{display:flex;gap:0;align-items:stretch}
+.hm-y-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:0 6px 22px 0;gap:0}
+.hm-y-lbl{width:52px;font-size:7.5px;color:var(--dim);text-align:right;height:32px;display:flex;align-items:center;justify-content:flex-end}
+.hm-main{display:flex;flex-direction:column;gap:0}
+.hm-row{display:flex;gap:0}
+.hm-cell{
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',sans-serif;font-size:11.5px;color:rgba(255,255,255,.65);
+  border:1px solid rgba(0,0,0,.4);cursor:default;flex-shrink:0
+}
+.hm-cell.hit{
+  border:2.5px solid #fff!important;
+  transform:scale(1.2);z-index:2;position:relative;
+  box-shadow:0 0 12px rgba(255,255,255,.35);
+  color:#fff;font-size:13px
+}
+.hm-x-axis{display:flex;margin-top:4px;padding-left:0}
+.hm-x-lbl{width:32px;text-align:center;font-size:7px;color:var(--dim);line-height:1.3}
+.hm-x-title{text-align:center;font-size:7.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.hm-y-title{writing-mode:vertical-rl;transform:rotate(180deg);font-size:7.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-right:4px;align-self:center}
+.hm-score-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hm-score-num{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1}
+.hm-score-level{font-size:12px;font-weight:700}
+.hm-score-desc{font-size:9px;color:var(--dim);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="tt" id="tt"></div>
+
+<nav class="topnav">
+  <div class="nav-brand">
+    <div class="nav-brand-logo">ABRA</div>
+    <div class="nav-brand-name">Risk Management</div>
+  </div>
+  <div class="nav-tab active" onclick="showPage('map',this)">
+    Mapa de Riscos
+  </div>
+  <div class="nav-tab" onclick="showPage('canvas',this)">
+    <div class="nav-tab-dot" style="background:var(--pink)"></div>
+    Canvas das Empresas
+  </div>
+  <div class="nav-tab" onclick="showPage('method',this)">
+    <div class="nav-tab-dot" style="background:#5B4AE8"></div>
+    Metodologia de Cálculo
+  </div>
+</nav>
+
+<div class="page active" id="page-map">
+<div class="map-wrap">
+  <div class="header">
+    <div>
+      <div class="kicker">Gestão de Riscos Corporativos · Nível Estratégico</div>
+      <div class="title">Mapa de Riscos Corporativo<br><em>ABRA</em> 2026</div>
+    </div>
+    <div class="header-right">
+      <div class="stats">
+        <div style="text-align:center"><div class="stat-num">10</div><div class="stat-label">Macrotemas</div></div>
+        <div style="text-align:center"><div class="stat-num">30</div><div class="stat-label">Macroriscos</div></div>
+        <div style="text-align:center"><div class="stat-num">4</div><div class="stat-label">Empresas</div></div>
+      </div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-chip abra">ABRA</div> ABRA Group</div>
+        <div class="leg-item"><div class="leg-chip gol">GOL</div> GOL Linhas Aéreas</div>
+        <div class="leg-item"><div class="leg-chip avi">AVI</div> Avianca</div>
+        <div class="leg-item"><div class="leg-chip wam">WAM</div> Wamos Air</div>
+      </div>
+    </div>
+  </div>
+  <div class="grid" id="riskGrid"></div>
+  <div class="footer-map">
+    <div class="footer-copy">
+      <strong>ABRA Group</strong> · Mapa de Riscos Corporativo · Versão para validação executiva · 2026<br>
+      Passe o mouse sobre um risco para resumo · Clique para abrir a ficha executiva completa
+    </div>
+    <div class="ftag">Pré-validação executiva</div>
+  </div>
+</div>
+</div>
+
+<div class="page" id="page-method">
+<div class="canvas-wrap">
+  <div class="kicker" style="margin-bottom:16px; color:#5B4AE8">Régua de Riscos · Diretrizes</div>
+  <div class="title" style="margin-bottom:32px;font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1px">
+    Como Calculamos a <em style="color:#5B4AE8;font-style:normal">Severidade dos Riscos</em>
+  </div>
+
+  <div class="cv-grid two">
+    
+    <div class="cv-block cv-block-full" style="border-left: 3px solid #5B4AE8">
+      <div class="cv-block-label" style="color:#5B4AE8">Nossa Visão Executiva: Multidimensional e Direta</div>
+      <div class="cv-text" style="font-size:13px; line-height: 1.7;">
+        Para garantir que a diretoria tenha um panorama preciso e estratégico, nós não olhamos para um risco de uma única forma. Um mesmo evento pode ser crítico do ponto de vista econômico, mas ter um risco de imagem muito baixo. <br><br>
+        Por isso, desdobramos cada risco em múltiplas dimensões (frentes). Nós <strong>somamos os pontos</strong> em cada uma dessas dimensões para entender a força real daquele evento. Em seguida, <strong>multiplicamos o Impacto pela Probabilidade</strong>. Esse modelo matemático simples e robusto garante que o que é realmente crítico para o negócio suba para o topo do nosso mapa.
+      </div>
+    </div>
+
+    <div class="cv-block">
+      <div class="cv-block-label" style="color:var(--pink)">1. Avaliação de Impacto (Até 25 pontos)</div>
+      <div class="cv-text" style="margin-bottom: 15px;">
+        Analisamos o "estrago potencial" que o risco pode causar à operação e à estratégia do grupo. Um risco não afeta a empresa por igual, por isso avaliamos e somamos a gravidade em várias dimensões, como:
+      </div>
+      <div class="cv-list">
+        <div class="cv-list-item">Impacto Econômico e Financeiro</div>
+        <div class="cv-list-item">Imagem e Reputação no Mercado</div>
+        <div class="cv-list-item">Continuidade Operacional</div>
+        <div class="cv-list-item">Regulatório, Legal e Compliance</div>
+        <div class="cv-list-item">Pessoas, Saúde e Segurança</div>
+      </div>
+      <div class="cv-text" style="margin-top: 15px; font-weight: 600; color:#fff">
+        A soma de todas as dimensões gera uma nota de Impacto no eixo Y (Máximo de 25 pontos).
+      </div>
+    </div>
+
+    <div class="cv-block">
+      <div class="cv-block-label" style="color:#FFB800">2. Avaliação de Probabilidade (Até 15 pontos)</div>
+      <div class="cv-text" style="margin-bottom: 15px;">
+        Avaliamos a chance real desse evento se materializar dentro do nosso horizonte estratégico. Não nos baseamos apenas em intuição, mas na soma de critérios tangíveis:
+      </div>
+      <div class="cv-list" style="margin-bottom: 10px;">
+        <div class="cv-list-item">Histórico de Ocorrência (Frequência)</div>
+        <div class="cv-list-item">Ambiente de Controle Interno (Eficácia)</div>
+        <div class="cv-list-item">Exposição ao Cenário Externo</div>
+      </div>
+      <div style="height: 38px;"></div>
+      <div class="cv-text" style="margin-top: 15px; font-weight: 600; color:#fff">
+        A soma desses critérios nos dá a nota de Probabilidade no eixo X (Máximo de 15 pontos).
+      </div>
+    </div>
+
+    <div class="cv-block cv-block-full" style="background:#131313; border: 1px solid #333;">
+      <div class="cv-block-label" style="color:#FFF">3. O Cálculo de Severidade (O Posicionamento no Mapa)</div>
+      <div class="cv-text" style="margin-bottom: 15px;">Após obtermos a soma das dimensões, multiplicamos os dois valores. O resultado matemático define exatamente em qual quadrante de severidade o risco vai morar, guiando as nossas ações de mitigação:</div>
+      
+      <div style="display:flex; align-items:center; gap: 24px; margin-top: 25px; padding: 20px; background: #0A0A0A; border-radius: 8px; border-left: 4px solid var(--pink);">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:42px; color:var(--pink); line-height:1">RISCO =</div>
+        <div style="text-align:center">
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:32px; color:#FFF; line-height:1">IMPACTO</div>
+            <div style="font-size:10px; color:#777; margin-top:4px; letter-spacing: 1px; text-transform: uppercase;">Soma (Até 25)</div>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--pink); line-height:1">×</div>
+        <div style="text-align:center">
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:32px; color:#FFF; line-height:1">PROBABILIDADE</div>
+            <div style="font-size:10px; color:#777; margin-top:4px; letter-spacing: 1px; text-transform: uppercase;">Soma (Até 15)</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="page" id="page-canvas">
+<div class="canvas-wrap">
+  <div class="kicker" style="margin-bottom:16px">Canvas de Contexto de Negócio</div>
+  <div class="title" style="margin-bottom:24px;font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px">
+    Entendimento das <em style="color:var(--pink);font-style:normal">Empresas do Grupo</em>
+  </div>
+
+  <div class="canvas-tabs">
+    <div class="ctab active c-abra" onclick="showCanvas('abra',this)"><div class="ctab-swatch abra"></div>ABRA Group</div>
+    <div class="ctab c-gol"  onclick="showCanvas('gol',this)"> <div class="ctab-swatch gol"></div>GOL Linhas Aéreas</div>
+    <div class="ctab c-avi"  onclick="showCanvas('avi',this)"> <div class="ctab-swatch avi"></div>Avianca</div>
+    <div class="ctab c-wam"  onclick="showCanvas('wam',this)"> <div class="ctab-swatch wam"></div>Wamos Air</div>
+  </div>
+
+  <div class="canvas-panel active" id="cv-abra">
+    <div class="cv-header">
+      <div class="cv-brand">
+        <div class="cv-logo abra">ABRA</div>
+        <div>
+          <div class="cv-name">ABRA Group</div>
+          <div class="cv-tagline">Holding de aviação multipaís — América Latina</div>
+        </div>
+      </div>
+      <div class="cv-badges">
+        <div class="cv-badge" style="border-color:var(--abra);color:var(--abra)">Holding Estratégica</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Fundada 2022</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Brasil · Colômbia · Espanha</div>
+      </div>
+    </div>
+    <div class="cv-grid">
+      <div class="cv-block cv-block-full">
+        <div class="cv-block-label">Visão Geral</div>
+        <div class="cv-text">A ABRA Group é uma holding de aviação criada em 2022 com o objetivo de consolidar companhias aéreas na América Latina e Europa. Nasceu da fusão de interesses entre a GOL Linhas Aéreas (Brasil) e a Avianca Holdings (Colômbia), criando o segundo maior grupo de aviação da América Latina em número de passageiros. O modelo de negócio é centrado em captura de sinergias operacionais, financeiras e comerciais entre as OpCos, enquanto cada companhia mantém sua marca, AOC e identidade regional. A holding não opera aeronaves diretamente, atuando como estrutura de capital, governança e estratégia corporativa.</div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label">Modelo de Negócio</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Holding pura: não opera voos diretamente</div>
+          <div class="cv-list-item">Controla GOL, Avianca e Wamos Air como OpCos independentes</div>
+          <div class="cv-list-item">Captura sinergias de escala, compras, TI e financiamento</div>
+          <div class="cv-list-item">Estrutura de governança unificada com conselhos nas OpCos</div>
+          <div class="cv-list-item">Alocação disciplinada de capital entre as empresas do portfólio</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label">Posicionamento Estratégico</div>
+        <div class="cv-list">
+          <div class="cv-list-item">2º maior grupo aéreo da América Latina por passageiros</div>
+          <div class="cv-list-item">Presença em Brasil, Colômbia, Peru, Equador e Espanha</div>
+          <div class="cv-list-item">Frota combinada superior a 200 aeronaves</div>
+          <div class="cv-list-item">Mais de 50 milhões de passageiros transportados ao ano</div>
+          <div class="cv-list-item">Programas de fidelidade com +30M de membros (Smiles + LifeMiles)</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label">Desafios Estruturais</div>
+        <div class="cv-list">
+          <div class="cv-list-item">GOL em processo de Chapter 11 nos EUA desde 2025</div>
+          <div class="cv-list-item">Integração de culturas organizacionais distintas entre OpCos</div>
+          <div class="cv-list-item">Alta alavancagem financeira no portfólio</div>
+          <div class="cv-list-item">Exposição cambial estrutural (receitas em BRL/COP, dívida em USD)</div>
+          <div class="cv-list-item">Complexidade regulatória multi-jurisdicional</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label">Oportunidades de Criação de Valor</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Sinergias estimadas em US$ 150–200M ao ano (fase madura)</div>
+          <div class="cv-list-item">Integração dos FFPs Smiles e LifeMiles em plataforma regional</div>
+          <div class="cv-list-item">Acesso conjunto a mercados de capitais internacionais</div>
+          <div class="cv-list-item">Preparação para abertura de capital (IPO) no médio prazo</div>
+          <div class="cv-list-item">Consolidação de MRO e compras para redução de custo</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label">Indicadores de Contexto</div>
+        <div class="cv-stat-grid">
+          <div class="cv-stat"><div class="cv-stat-val">+200</div><div class="cv-stat-lbl">Aeronaves combinadas no grupo</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">50M+</div><div class="cv-stat-lbl">Passageiros transportados/ano</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">4</div><div class="cv-stat-lbl">Países com operação direta</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">30M+</div><div class="cv-stat-lbl">Membros de programas de fidelidade</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">2022</div><div class="cv-stat-lbl">Ano de constituição da holding</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">#2</div><div class="cv-stat-lbl">Maior grupo aéreo da América Latina</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-panel" id="cv-gol">
+    <div class="cv-header">
+      <div class="cv-brand">
+        <div class="cv-logo gol">GOL</div>
+        <div>
+          <div class="cv-name">GOL Linhas Aéreas</div>
+          <div class="cv-tagline">Companhia aérea low-cost líder no Brasil</div>
+        </div>
+      </div>
+      <div class="cv-badges">
+        <div class="cv-badge" style="border-color:var(--gol);color:var(--gol)">Low-Cost Carrier</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Fundada 2001</div>
+        <div class="cv-badge" style="border-color:#F97316;color:#F97316">Chapter 11 em curso</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Brasil · Internacional</div>
+      </div>
+    </div>
+    <div class="cv-grid">
+      <div class="cv-block cv-block-full">
+        <div class="cv-block-label gol">Visão Geral</div>
+        <div class="cv-text">A GOL Linhas Aéreas é a maior companhia aérea low-cost do Brasil, fundada em 2001 e pioneira no modelo de baixo custo no país. Opera principalmente o mercado doméstico brasileiro — o maior da América Latina — e rotas internacionais estratégicas. Em janeiro de 2025, a companhia entrou com pedido de proteção sob o Chapter 11 da legislação de falências norte-americana, dando início a um processo de reestruturação financeira para reduzir seu passivo e reorganizar sua estrutura de capital, acumulada após os impactos da pandemia e da alta do dólar.</div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label gol">Modelo de Negócio</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Modelo LCC com foco em eficiência operacional e baixo custo unitário</div>
+          <div class="cv-list-item">Frota padronizada (Boeing 737 MAX e NG) reduz custo de manutenção</div>
+          <div class="cv-list-item">Alta frequência em rotas domésticas densas (GRU-GIG, GRU-BSB)</div>
+          <div class="cv-list-item">Smiles como principal ativo de fidelização e geração de receita não-aérea</div>
+          <div class="cv-list-item">Distribuição majoritariamente direta (app, site, GDS)</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label gol">Posicionamento de Mercado</div>
+        <div class="cv-list">
+          <div class="cv-list-item">~22% de market share doméstico (2024)</div>
+          <div class="cv-list-item">Disputa direta com LATAM Airlines e Azul</div>
+          <div class="cv-list-item">Forte presença em aeroportos congonhas (CGH) com slots históricos</div>
+          <div class="cv-list-item">+750 voos diários no pico operacional</div>
+          <div class="cv-list-item">Smiles com 22M+ de membros ativos</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label gol">Contexto do Chapter 11</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Dívida de ~US$ 3,5B acumulada no período pós-pandemia</div>
+          <div class="cv-list-item">Alta do dólar e QAV elevou custos operacionais de forma estrutural</div>
+          <div class="cv-list-item">Chapter 11 permite operar normalmente enquanto reestrutura passivo</div>
+          <div class="cv-list-item">Negociação com credores para redução de dívida e extensão de prazo</div>
+          <div class="cv-list-item">ABRA permanece como acionista estratégico durante o processo</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label gol">Riscos Específicos GOL</div>
+        <div class="cv-risk-list">
+          <div class="cv-risk-chip" style="border-color:var(--gol)">Conclusão bem-sucedida do Chapter 11</div>
+          <div class="cv-risk-chip" style="border-color:var(--gol)">Restrições de funding durante reestruturação</div>
+          <div class="cv-risk-chip" style="border-color:var(--gol)">Retenção de talentos em cenário de incerteza</div>
+          <div class="cv-risk-chip" style="border-color:var(--gol)">Perda de market share para Azul e LATAM</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label gol">Indicadores de Contexto</div>
+        <div class="cv-stat-grid">
+          <div class="cv-stat"><div class="cv-stat-val">~130</div><div class="cv-stat-lbl">Aeronaves em operação</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">22M+</div><div class="cv-stat-lbl">Membros Smiles</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">~22%</div><div class="cv-stat-lbl">Market share doméstico</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">750+</div><div class="cv-stat-lbl">Voos diários no pico</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">2001</div><div class="cv-stat-lbl">Ano de fundação</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">US$3.5B</div><div class="cv-stat-lbl">Dívida em reestruturação</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-panel" id="cv-avi">
+    <div class="cv-header">
+      <div class="cv-brand">
+        <div class="cv-logo avi">AVI</div>
+        <div>
+          <div class="cv-name">Avianca</div>
+          <div class="cv-tagline">Segunda companhia aérea mais antiga do mundo em operação</div>
+        </div>
+      </div>
+      <div class="cv-badges">
+        <div class="cv-badge" style="border-color:var(--avi);color:var(--avi)">Full-Service Carrier</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Fundada 1919</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Colômbia · América Latina · Europa</div>
+      </div>
+    </div>
+    <div class="cv-grid">
+      <div class="cv-block cv-block-full">
+        <div class="cv-block-label avi">Visão Geral</div>
+        <div class="cv-text">A Avianca é a companhia aérea nacional da Colômbia e uma das mais tradicionais da América Latina, fundada em 1919. Após sua própria reestruturação em 2020-2021 (Chapter 11), emergiu com estrutura financeira mais saudável e crescente participação da ABRA em seu capital. Opera como full-service carrier com foco no mercado colombiano e regional, além de rotas de longo curso para Europa e América do Norte. A LifeMiles, seu programa de fidelidade, é considerado um dos ativos mais valiosos da companhia e da região, com forte base de clientes e parcerias com bancos.</div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label avi">Modelo de Negócio</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Full-service com produto diferenciado em cabine executiva</div>
+          <div class="cv-list-item">Hub em Bogotá (BOG) — um dos maiores da América Latina</div>
+          <div class="cv-list-item">LifeMiles como motor de receita não-aérea e fidelização</div>
+          <div class="cv-list-item">Rotas regionais densas (Colômbia, Peru, Equador, Costa Rica)</div>
+          <div class="cv-list-item">Parcerias de codeshare com United Airlines e outros carriers</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label avi">Posicionamento de Mercado</div>
+        <div class="cv-list">
+          <div class="cv-list-item">~53% de market share no mercado doméstico colombiano</div>
+          <div class="cv-list-item">Operações em 80+ destinos em 40+ países</div>
+          <div class="cv-list-item">Hub estratégico em Bogotá com alto volume de conexões</div>
+          <div class="cv-list-item">LifeMiles com 10M+ membros ativos na América Latina</div>
+          <div class="cv-list-item">Membro da Star Alliance, conferindo alcance global</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label avi">Pós-Reestruturação 2021</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Emergiu do Chapter 11 em 2021 com estrutura de capital mais limpa</div>
+          <div class="cv-list-item">Redução significativa de dívida e custos operacionais fixos</div>
+          <div class="cv-list-item">Renovação de frota com aeronaves mais eficientes (A320neo)</div>
+          <div class="cv-list-item">Recuperação de demanda acima da média do mercado pós-pandemia</div>
+          <div class="cv-list-item">ABRA como maior acionista após a reestruturação</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label avi">Riscos Específicos Avianca</div>
+        <div class="cv-risk-list">
+          <div class="cv-risk-chip" style="border-color:var(--avi)">Instabilidade político-econômica na Colômbia</div>
+          <div class="cv-risk-chip" style="border-color:var(--avi)">Pressão cambial COP/USD sobre custos</div>
+          <div class="cv-risk-chip" style="border-color:var(--avi)">Concorrência crescente de LCCs regionais</div>
+          <div class="cv-risk-chip" style="border-color:var(--avi)">Dependência do hub de Bogotá</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label avi">Indicadores de Contexto</div>
+        <div class="cv-stat-grid">
+          <div class="cv-stat"><div class="cv-stat-val">~100</div><div class="cv-stat-lbl">Aeronaves em operação</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">10M+</div><div class="cv-stat-lbl">Membros LifeMiles</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">53%</div><div class="cv-stat-lbl">Market share doméstico COL</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">80+</div><div class="cv-stat-lbl">Destinos operados</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">1919</div><div class="cv-stat-lbl">Ano de fundação</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">Star Alliance</div><div class="cv-stat-lbl">Aliança global de aviação</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-panel" id="cv-wam">
+    <div class="cv-header">
+      <div class="cv-brand">
+        <div class="cv-logo wam">WAM</div>
+        <div>
+          <div class="cv-name">Wamos Air</div>
+          <div class="cv-tagline">Companhia charter e ACMI especializada — Espanha</div>
+        </div>
+      </div>
+      <div class="cv-badges">
+        <div class="cv-badge" style="border-color:var(--wam);color:var(--wam)">Charter / ACMI</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Fundada 1988</div>
+        <div class="cv-badge" style="border-color:var(--dim);color:var(--dim)">Espanha · Europa · Transatlântico</div>
+      </div>
+    </div>
+    <div class="cv-grid">
+      <div class="cv-block cv-block-full">
+        <div class="cv-block-label wam">Visão Geral</div>
+        <div class="cv-text">A Wamos Air é uma companhia aérea espanhola especializada em voos charter e operações ACMI (Aircraft, Crew, Maintenance and Insurance), fundada em 1988 originalmente como Air Europa Charters. É a maior operadora charter da Espanha e uma das mais relevantes da Europa, oferecendo serviços de locação de aeronaves com tripulação para outras companhias, operadores turísticos e governos. A entrada da ABRA no capital da Wamos expande a presença do grupo para a Europa e adiciona uma capacidade operacional diferenciada — o modelo ACMI — ao portfólio do grupo, que pode ser aproveitado estrategicamente pelas OpCos latino-americanas.</div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label wam">Modelo de Negócio</div>
+        <div class="cv-list">
+          <div class="cv-list-item">ACMI: locação de aeronave, tripulação, manutenção e seguro para outras companhias</div>
+          <div class="cv-list-item">Charter: voos fretados para operadores turísticos e grupos corporativos</div>
+          <div class="cv-list-item">Receita estável e previsível por contratos de médio/longo prazo</div>
+          <div class="cv-list-item">Baixa exposição a ciclos de demanda do mercado de passageiros</div>
+          <div class="cv-list-item">Serviços complementares para GOL e Avianca (capacidade extra sazonal)</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label wam">Posicionamento de Mercado</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Maior operadora charter da Espanha por frota e capacidade</div>
+          <div class="cv-list-item">Clientes incluem grandes operadores turísticos europeus (TUI, Jet2)</div>
+          <div class="cv-list-item">Operações regulares em rotas transatlânticas sazonais</div>
+          <div class="cv-list-item">Frota composta por Boeing 747-400 e Airbus A330</div>
+          <div class="cv-list-item">Flexibilidade para operar em múltiplos mercados simultaneamente</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label wam">Valor Estratégico para a ABRA</div>
+        <div class="cv-list">
+          <div class="cv-list-item">Presença europeia diversifica o portfólio geográfico do grupo</div>
+          <div class="cv-list-item">AOC europeu habilita operações de longo curso para GOL e Avianca</div>
+          <div class="cv-list-item">Modelo ACMI oferece receita complementar e menos cíclica</div>
+          <div class="cv-list-item">Capacidade de suporte a operações sazonais das OpCos latino-americanas</div>
+          <div class="cv-list-item">Acesso a mercado de arrendamento de aeronaves na Europa</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label wam">Riscos Específicos Wamos</div>
+        <div class="cv-risk-list">
+          <div class="cv-risk-chip" style="border-color:var(--wam)">Concentração em poucos clientes de grande porte</div>
+          <div class="cv-risk-chip" style="border-color:var(--wam)">Envelhecimento da frota (B747 com uso intensivo)</div>
+          <div class="cv-risk-chip" style="border-color:var(--wam)">Sazonalidade acentuada da demanda charter europeia</div>
+          <div class="cv-risk-chip" style="border-color:var(--wam)">Integração cultural e operacional com grupo latino-americano</div>
+        </div>
+      </div>
+      <div class="cv-block">
+        <div class="cv-block-label wam">Indicadores de Contexto</div>
+        <div class="cv-stat-grid">
+          <div class="cv-stat"><div class="cv-stat-val">~15</div><div class="cv-stat-lbl">Aeronaves na frota ativa</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">B747+A330</div><div class="cv-stat-lbl">Tipos de aeronave operados</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">#1</div><div class="cv-stat-lbl">Maior charter da Espanha</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">1988</div><div class="cv-stat-lbl">Ano de fundação</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">Europa</div><div class="cv-stat-lbl">Presença continental do grupo</div></div>
+          <div class="cv-stat"><div class="cv-stat-val">ACMI</div><div class="cv-stat-lbl">Modelo operacional diferenciado</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div></div><div class="overlay" id="overlay">
+  <button class="float-close" onclick="closeModal()">✕</button>
+  <div class="panel" id="panel">
+    <div class="panel-top">
+      <div style="flex:1">
+        <div class="p-theme" id="p-theme"></div>
+        <div class="p-title" id="p-title"></div>
+        <div class="p-cos"   id="p-cos"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="panel-body">
+      <div><div class="p-label">Descrição do Risco</div><div class="p-summary" id="p-summary"></div></div>
+      <div><div class="p-label">Impactos Estratégicos</div><div class="impact-list" id="p-impacts"></div></div>
+      <div class="p-lower">
+        <div>
+          <div class="p-label">Atenuantes · Agravantes · Oportunidades</div>
+          <div class="aaa-wrap" id="p-aaa"></div>
+        </div>
+        <div>
+          <div class="p-label">Fatores de Risco</div>
+          <div class="factors-list" id="p-factors"></div>
+          <div style="height:16px"></div>
+          <div class="p-label">Heatmap 5×5 — Posicionamento</div>
+          <div id="p-heatmap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════ NAVIGATION ═══════════════════════════════════════════════════════
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+}
+function showCanvas(id,el){
+  document.querySelectorAll('.canvas-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('cv-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ═══════ HEATMAP ══════════════════════════════════════════════════════════
+const HM=[
+  ["#22C55E","#FDE047","#F97316","#DC2626","#DC2626"],
+  ["#22C55E","#FDE047","#F97316","#F97316","#DC2626"],
+  ["#22C55E","#22C55E","#FDE047","#F97316","#F97316"],
+  ["#22C55E","#22C55E","#22C55E","#FDE047","#FDE047"],
+  ["#22C55E","#22C55E","#22C55E","#22C55E","#FDE047"],
+];
+const SC=[
+  [5,10,15,20,25],[4,8,12,16,20],[3,6,9,12,15],[2,4,6,8,10],[1,2,3,4,5]
+];
+const PL=["Raro","Improvável","Possível","Provável","M.Provável"];
+const IL=["M.Baixo","Baixo","Moderado","Alto","Crítico"];
+
+function hmC(i,p){return HM[5-i][p-1]}
+function hmS(i,p){return SC[5-i][p-1]}
+function smeta(s){
+  if(s>=20)return{l:"Crítico",  c:"#E5194F",d:"Inaceitável · Ação imediata"};
+  if(s>=12)return{l:"Alto",     c:"#FF6B00",d:"Aceitável com restrições"};
+  if(s>= 5)return{l:"Moderado", c:"#FFB800",d:"Monitoramento contínuo"};
+  return         {l:"Baixo",    c:"#22C55E",d:"Admissível"};
+}
+
+function buildHeatmap(imp,prob){
+  const score=hmS(imp,prob), sm=smeta(score);
+  let h=`<div class="hm-score-row">
+    <div class="hm-score-num" style="color:${sm.c}">${score}</div>
+    <div><div class="hm-score-level" style="color:${sm.c}">${sm.l}</div>
+    <div class="hm-score-desc">${sm.d}</div>
+    <div class="hm-score-desc" style="margin-top:3px;color:#666">
+      Impacto: ${IL[imp-1]} (${imp}) &nbsp;·&nbsp; Prob.: ${PL[prob-1]} (${prob})
+    </div></div></div>
+  <div style="display:flex;align-items:center;gap:0">
+    <div class="hm-y-title">IMPACTO</div>
+    <div>
+      <div class="hm-outer">
+        <div class="hm-y-axis">`;
+  for(let i=5;i>=1;i--) h+=`<div class="hm-y-lbl">${IL[i-1]}</div>`;
+  h+=`</div><div class="hm-main">`;
+  for(let i=5;i>=1;i--){
+    h+=`<div class="hm-row">`;
+    for(let j=1;j<=5;j++){
+      const s=hmS(i,j),c=hmC(i,j);
+      const hit=(i===imp&&j===prob)?'hit':'';
+      h+=`<div class="hm-cell ${hit}" style="background:${c}">${s}</div>`;
+    }
+    h+=`</div>`;
+  }
+  h+=`</div></div>
+      <div class="hm-x-axis" style="padding-left:52px">
+        ${PL.map(l=>`<div class="hm-x-lbl">${l}</div>`).join('')}
+      </div>
+      <div class="hm-x-title" style="padding-left:52px">PROBABILIDADE</div>
+    </div>
+  </div>`;
+  return h;
+}
+
+// ═══════ DATA ════════════════════════════════════════════════════════════
+const THEMES=[
+  {num:"01",title:"Governança Corporativa",risks:[
+    {id:"gov1",text:"Falha na efetividade dos mecanismos de governança",
+     summary:"Estruturas de governança insuficientes comprometem a qualidade decisória, a accountability do grupo e a confiança de investidores e reguladores.",
+     co:{abra:true,gol:false,avi:false,wam:false},imp:4,prob:3,
+     impacts:[{i:"⚡",t:"Decisões estratégicas sem accountability comprometem a integridade e credibilidade do grupo"},{i:"📉",t:"Deterioração da confiança institucional com reflexo no acesso a mercado de capitais"},{i:"⚖️",t:"Exposição a sanções regulatórias por ausência de controles formais"}],
+     factors:["Estrutura de comitês insuficiente","Conflito de interesse entre acionistas","Falta de independência no conselho","Ausência de políticas formais de governança"],
+     aten:["Comprometimento da liderança com agenda de governança","Consultores externos contratados","Evolução regulatória induz melhoria estrutural"],
+     agra:["Holding jovem sem histórico consolidado","Múltiplos acionistas com interesses divergentes","Pressão por resultados de curto prazo"],
+     opor:["Governança robusta viabiliza acesso a mercado de capitais","Diferencial competitivo frente a pares do setor","Implementação best-in-class atrai investidores ESG"]},
+    {id:"gov2",text:"Inadequação da estrutura de controles internos",
+     summary:"Controles internos frágeis ou não padronizados entre as OpCos expõem o grupo a fraudes, erros operacionais e falhas de reporte financeiro.",
+     co:{abra:true,gol:true,avi:true,wam:false},imp:3,prob:4,
+     impacts:[{i:"🔍",t:"Exposição a fraudes e inconsistências nos reportes financeiros consolidados"},{i:"📋",t:"Dificuldade de auditoria externa e atendimento a exigências de mercado de capitais"},{i:"🏗️",t:"Ineficiência sistêmica pela ausência de processos padronizados entre holding e OpCos"}],
+     factors:["Processos não padronizados entre OpCos","Sistemas legados incompatíveis","Equipes de controle subdimensionadas","Integração incompleta da holding"],
+     aten:["Auditoria externa ativa nas OpCos","Iniciativas de padronização em curso","Liderança de Controladoria comprometida"],
+     agra:["Velocidade de integração menor que risco acumulado","Turnover nas equipes de controle","Legado de processos manuais"],
+     opor:["Padronização gera ganhos de eficiência operacional","Controles robustos aceleram preparação para IPO","Redução de perdas estimada em 15-20%"]},
+    {id:"gov3",text:"Falha no alinhamento e coordenação entre holding e operadoras",
+     summary:"Desalinhamento entre ABRA e suas OpCos gera conflito de prioridades, duplicidade de esforços e perda das sinergias que justificam o modelo de holding.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:4,prob:4,
+     impacts:[{i:"🔗",t:"Duplicidade de esforços e conflito de prioridades anulam sinergias potenciais"},{i:"🎯",t:"Estratégias das OpCos divergem da visão corporativa comprometendo o portfólio"},{i:"⏱️",t:"Lentidão decisória e execução fragmentada de iniciativas de transformação"}],
+     factors:["Modelos operacionais heterogêneos","Ausência de fóruns de alinhamento","Culturas organizacionais distintas","Duplicidade de funções corporativas"],
+     aten:["Fóruns de alinhamento sendo estruturados","Lideranças das OpCos em comitês da holding","Sistemas de reporte consolidado em implementação"],
+     agra:["Distância geográfica Brasil-Colômbia-Espanha","Culturas corporativas historicamente independentes","Remuneração variável não alinhada ao grupo"],
+     opor:["Integração pode gerar US$ 200M+ em sinergias","Modelo multipaís cria vantagem competitiva única","Compartilhamento de melhores práticas eleva desempenho"]}
+  ]},
+  {num:"02",title:"Estratégia e Competitividade",risks:[
+    {id:"est1",text:"Falha na execução e consistência estratégica",
+     summary:"Incapacidade de converter o plano estratégico em execução consistente, resultando em dispersão de recursos, desvio de resultados e perda de credibilidade.",
+     co:{abra:true,gol:true,avi:true,wam:false},imp:4,prob:3,
+     impacts:[{i:"🎯",t:"Perda de foco e dispersão de recursos em iniciativas não prioritárias"},{i:"📊",t:"Resultados financeiros abaixo do planejado e erosão de valor para acionistas"},{i:"🔄",t:"Inconsistência entre o plano estratégico declarado e as decisões operacionais"}],
+     factors:["KPIs estratégicos não cascateados","Revisões de estratégia sem disciplina","Alta rotatividade de liderança","Ausência de gestão de portfólio de iniciativas"],
+     aten:["Ciclos de planejamento estratégico estruturados","Comitê executivo com cadência de revisão","Consultoria de gestão acompanhando execução"],
+     agra:["Complexidade do turnaround simultâneo em duas OpCos","Alta pressão de curto prazo dos credores","Capacidade insuficiente para execução paralela"],
+     opor:["Disciplina de execução se torna diferencial duradouro","Framework de OKRs replicado nas OpCos","Metodologia robusta atrai liderança mais qualificada"]},
+    {id:"est2",text:"Perda de posicionamento competitivo no mercado",
+     summary:"Erosão da posição competitiva das OpCos frente a concorrentes mais eficientes, gerando perda de market share, pressão tarifária e redução de rentabilidade.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:3,prob:3,
+     impacts:[{i:"✈️",t:"Perda de market share para concorrentes com maior eficiência operacional"},{i:"💰",t:"Pressão sobre yields por agressividade tarifária dos concorrentes"},{i:"🌎",t:"Redução de rotas estratégicas e slots em aeroportos-chave"}],
+     factors:["Entrada de novas LCCs no mercado","Capacidade excessiva reduzindo yields","Envelhecimento relativo da frota","Fidelidade de cliente em erosão"],
+     aten:["Marcas com forte reconhecimento no mercado doméstico","Rede de rotas consolidada","Programa de fidelidade com base estabelecida"],
+     agra:["LATAM com capacidade financeira superior","Expansão de LCCs com custo mais eficiente","Recuperação financeira limita investimento em produto"],
+     opor:["Revisão de malha com foco em rentabilidade melhora yield","Codeshares expandem alcance sem investimento","Retomada de turismo regional favorece OpCos"]},
+    {id:"est3",text:"Falha na captura de valor em alianças e parcerias",
+     summary:"Parcerias e alianças estratégicas não entregam o valor projetado por falhas de integração, conflito de interesses ou gestão inadequada dos acordos.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:3,prob:2,
+     impacts:[{i:"🤝",t:"Sinergias comerciais e operacionais não realizadas entre as empresas do grupo"},{i:"🔗",t:"Deterioração de parcerias estratégicas relevantes (codeshares, FFPs, MRO)"},{i:"📉",t:"Retorno sobre investimento em alianças abaixo do projetado"}],
+     factors:["Integração tecnológica incompleta","Conflito de interesse comercial entre OpCos","Termos contratuais desfavoráveis","Gestão de parceria insuficiente"],
+     aten:["Histórico de parcerias operacionais ativas","Time dedicado à gestão de alianças","Plataforma tecnológica compartilhada em desenvolvimento"],
+     agra:["Sistemas de TI distintos entre OpCos dificultam integração","Incentivos comerciais não alinhados","Renegociação em contexto de crise financeira"],
+     opor:["Sinergia de FFP cria programa líder regional","Escala combinada atrai parceiros premium","Integração de MRO pode reduzir custos em 10-15%"]}
+  ]},
+  {num:"03",title:"Capital e Sustentabilidade Financeira",risks:[
+    {id:"fin1",text:"Deterioração da disciplina de alocação de capital",
+     summary:"Decisões de investimento sem critérios rigorosos de retorno destroem valor, imobilizam capital em ativos não estratégicos e reduzem a capacidade de resposta a oportunidades.",
+     co:{abra:true,gol:false,avi:false,wam:false},imp:5,prob:3,
+     impacts:[{i:"💸",t:"Investimentos sem retorno adequado destroem valor e comprometem o portfólio"},{i:"📉",t:"Erosão de valor para acionistas por alocação em ativos não estratégicos"},{i:"🔒",t:"Incapacidade de resposta a oportunidades por capital mal posicionado"}],
+     factors:["Ausência de hurdle rate disciplinado","Pressão política interna por investimentos","Critérios de aprovação não padronizados","Portfolio review ineficaz"],
+     aten:["Processo de aprovação de CapEx em revisão","CFO com perfil de disciplina financeira","Credores exigem justificativa de investimentos"],
+     agra:["Pressão das OpCos por recursos para recuperação","Urgência operacional pode burlar processo formal","Múltiplos acionistas com agendas distintas"],
+     opor:["Framework rigoroso gera confiança de investidores","Disciplina de capital diferencia acesso a funding","Melhora do ROIC destravar valuations mais elevados"]},
+    {id:"fin2",text:"Restrição de acesso a liquidez e financiamento",
+     summary:"Dificuldade de acessar capital compromete a continuidade operacional, a renovação de frota e a capacidade de honrar obrigações financeiras do grupo.",
+     co:{abra:true,gol:true,avi:true,wam:false},imp:5,prob:4,
+     impacts:[{i:"🏦",t:"Incapacidade de honrar obrigações compromete a continuidade operacional do grupo"},{i:"✈️",t:"Paralisia na renovação de frota e manutenção por falta de capital"},{i:"📊",t:"Deterioração do rating de crédito amplifica o custo de capital"}],
+     factors:["Alta alavancagem estrutural nas OpCos","Fluxo de caixa sazonal e volátil","Dependência de mercados externos de crédito","Chapter 11 GOL como restrição sistêmica"],
+     aten:["Reestruturação financeira da GOL em andamento","Relacionamento com credores internacionais estabelecido","Avianca com acesso ao mercado colombiano"],
+     agra:["Chapter 11 restringe acesso ao mercado de capitais EUA","Juros altos elevando custo da dívida","Depreciação cambial aumenta obrigações em USD"],
+     opor:["Conclusão do Chapter 11 destravar refinanciamento significativo","Normalização abre janela para emissão de bonds","Redução de alavancagem melhora rating"]},
+    {id:"fin3",text:"Insustentabilidade da estrutura de endividamento",
+     summary:"Nível e composição da dívida das OpCos criam risco de covenants, deterioração de rating e custo financeiro que consome a geração de caixa operacional.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:5,prob:4,
+     impacts:[{i:"⚖️",t:"Covenant breaches e aceleração de vencimentos comprometem a estrutura financeira"},{i:"💼",t:"Restrições impostas por credores limitam a flexibilidade estratégica"},{i:"📉",t:"Custo da dívida elevado pressiona margens e consome caixa operacional"}],
+     factors:["Estrutura de capital herdada de crise","Dívida expressiva em moeda estrangeira","Maturidade concentrada de obrigações","Cobertura de juros insuficiente"],
+     aten:["Reestruturação judicial reduz parte da dívida","Credores alinhados no plano de recuperação","Geração de caixa positiva nas rotas core"],
+     agra:["Alta exposição cambial amplifica dívida em cenário adverso","Vencimentos concentrados geram risco de refinanciamento","Juros crescentes nos EUA encarecem dívida"],
+     opor:["Reestruturação cria estrutura de capital mais limpa","Perfil de dívida adequado viabiliza crescimento da frota","Redução de leverage destravar valor oculto nas OpCos"]}
+  ]},
+  {num:"04",title:"Ambiente Macro e Geopolítico",risks:[
+    {id:"mac1",text:"Exposição a crises geopolíticas e instabilidade global",
+     summary:"Conflitos geopolíticos, sanções ou crises globais podem impactar rotas, elevar o custo de combustível e provocar queda abrupta de demanda.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:4,prob:2,
+     impacts:[{i:"🌍",t:"Restrições de sobrevoo, fechamento de fronteiras e cancelamentos em rotas internacionais"},{i:"⛽",t:"Volatilidade extrema no preço de combustível em cenários de conflito"},{i:"😰",t:"Queda abrupta de demanda em crises globais com impacto imediato em receita"}],
+     factors:["Rotas em regiões instáveis","Alta dependência de combustível importado","Cobertura de hedge insuficiente","Exposição cambial ao USD"],
+     aten:["Malha concentrada na América do Sul","Planos de contingência de rota existentes","Diversificação de destinos reduz concentração"],
+     agra:["Conflitos no Oriente Médio impactam preço do petróleo","Instabilidade política na América Latina","Ausência de hedge adequado amplifica impacto"],
+     opor:["Redirecionamento de malha captura demanda de rotas canceladas","Hedging estratégico cria vantagem de custo","Crise pode acelerar consolidação do setor"]},
+    {id:"mac2",text:"Volatilidade cambial com impacto estrutural nos resultados",
+     summary:"O descasamento entre receitas em moedas locais (BRL, COP) e custos em dólar cria exposição permanente que deteriora margens em ciclos de depreciação.",
+     co:{abra:true,gol:true,avi:true,wam:false},imp:4,prob:4,
+     impacts:[{i:"💱",t:"Descasamento estrutural entre receitas em moeda local e custos em dólar"},{i:"📉",t:"Deterioração do EBITDA e resultado líquido em ciclos de depreciação cambial"},{i:"🔒",t:"Aumento do custo efetivo da dívida externa em períodos de câmbio desfavorável"}],
+     factors:["Receitas predominantemente em BRL e COP","Custos estruturais em USD","Política de hedge insuficiente","Exposição dupla ao BRL e COP"],
+     aten:["Diversificação de receitas em duas moedas","Presença em mercados com históricos cambiais distintos","Gestão ativa de tesouraria em implementação"],
+     agra:["Fundamentos fiscais do Brasil pressionam BRL","Instabilidade política colombiana impacta COP","Volume de dívida em USD sem hedge"],
+     opor:["Hedge robusto pode proteger 40-60% da exposição","Receitas em USD de rotas internacionais como hedge natural","Precificação dinâmica pode repassar parte da desvalorização"]},
+    {id:"mac3",text:"Variação adversa na demanda e nos insumos críticos",
+     summary:"Oscilações econômicas que reduzem a demanda combinadas com alta de insumos críticos criam pressão simultânea sobre receita e custo.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:3,prob:3,
+     impacts:[{i:"📊",t:"Queda de demanda reduz RPK e pressiona load factors e yields"},{i:"⛽",t:"Alta do QAV comprime margens operacionais de forma imediata"},{i:"🔄",t:"Incapacidade de repasse integral de custos ao passageiro"}],
+     factors:["Alta sensibilidade ao ciclo econômico","Preço do QAV sem controle das empresas","Sazonalidade acentuada da demanda","Elasticidade-preço elevada no doméstico"],
+     aten:["Presença em dois mercados com ciclos descorrelacionados","Programa de fidelidade sustenta demanda base","Ajuste rápido de malha e capacidade"],
+     agra:["Recessão simultânea em Brasil e Colômbia","Alta concentração de custos em QAV","Concorrência impede repasse integral de custos"],
+     opor:["Crise pode eliminar concorrentes menos capitalizados","Frota nova reduz exposição ao QAV","Crescimento do turismo doméstico reduz sensibilidade ao câmbio"]}
+  ]},
+  {num:"05",title:"Regulatório e Conformidade",risks:[
+    {id:"reg1",text:"Exposição a mudanças regulatórias adversas",
+     summary:"Alterações no marco regulatório de aviação civil, proteção ao consumidor ou meio ambiente podem elevar custos e restringir operações.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:3,prob:3,
+     impacts:[{i:"📜",t:"Novas regras elevam custos operacionais e de litígio de forma estrutural"},{i:"🛫",t:"Alterações em normas de slot restringem o planejamento de malha"},{i:"🌿",t:"Exigências ambientais (SAF, offset de carbono) pressionam custos"}],
+     factors:["Múltiplas jurisdições regulatórias","Evolução acelerada do marco ambiental","Pressão política sobre tarifas","Instabilidade regulatória em mercados emergentes"],
+     aten:["Time jurídico regulatório dedicado","Relacionamento estabelecido com ANAC e Aerocivil","Participação ativa em associações setoriais"],
+     agra:["Ciclo eleitoral pode trazer intervencionismo tarifário","Regulação ambiental avança mais rápido que adaptação","Multiplicidade de reguladores aumenta superfície de exposição"],
+     opor:["Engajamento proativo pode influenciar normas favoráveis","Compliance antecipado cria vantagem sobre concorrentes","Liderança em SAF gera créditos regulatórios"]},
+    {id:"reg2",text:"Falha de conformidade com exigências legais e ambientais",
+     summary:"Descumprimento de obrigações legais, ambientais ou regulatórias expõe as OpCos a multas, restrições operacionais e danos reputacionais.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:3,prob:3,
+     impacts:[{i:"⚖️",t:"Multas regulatórias, suspensão de rotas e penalidades por não-conformidade"},{i:"📋",t:"Restrições operacionais impostas por autoridades competentes"},{i:"🌱",t:"Danos reputacionais por descumprimento de metas ambientais e ESG"}],
+     factors:["Compliance multi-jurisdicional complexo","Auditoria interna com escopo insuficiente","Histórico de passivos trabalhistas","Rastreabilidade ambiental da frota incompleta"],
+     aten:["Certificação IOSA mantida nas OpCos","Programas de auditoria interna em expansion","Liderança comprometida com agenda de compliance"],
+     agra:["Volume de processos trabalhistas acima da média","Sistemas de rastreamento ambiental incompletos","Compliance team não acompanha complexidade"],
+     opor:["Digitalização de compliance reduz custo e aumenta cobertura","Proatividade regulatória reduz exposição futura","Certificações ambientais abrem mercados de alto valor"]},
+    {id:"reg3",text:"Complexidade jurídica excessiva em múltiplas jurisdições",
+     summary:"Operar em múltiplos países com sistemas legais, tributários e trabalhistas distintos gera custo jurídico elevado e risco de inconsistência contratual.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:3,prob:4,
+     impacts:[{i:"🌎",t:"Custo jurídico elevado para gestão de litígios em Brasil, Colômbia e Espanha"},{i:"⏳",t:"Lentidão decisória em operações transfronteiriças por divergências entre sistemas legais"},{i:"🔄",t:"Risco de inconsistência contratual e tributária entre as entidades do grupo"}],
+     factors:["Diferentes marcos de aviação civil por país","Tributação heterogênea por jurisdição","Contratos de leasing com leis distintas","Disputas trabalhistas em múltiplos sistemas"],
+     aten:["Escritórios jurídicos locais especializados em cada mercado","Área jurídica corporativa coordenando estratégia","Padronização de contratos em curso"],
+     agra:["Expansão geográfica futura amplia complexidade","Reforma tributária no Brasil cria incerteza","Divergências entre common law e civil law nos contratos"],
+     opor:["Estrutura jurídica eficiente é ativo para M&A","Padronização contratual reduz custo em 20-30%","Expertise multi-jurisdicional cria barreira de entrada"]}
+  ]},
+  {num:"06",title:"Cadeia de Valor e Terceiros Críticos",risks:[
+    {id:"cad1",text:"Dependência crítica e não gerenciada de fornecedores estratégicos",
+     summary:"Concentração em poucos fornecedores de aeronaves, MRO e combustível cria vulnerabilidade a atrasos e poder de precificação unilateral.",
+     co:{abra:false,gol:true,avi:true,wam:true},imp:4,prob:3,
+     impacts:[{i:"✈️",t:"Concentração em Boeing e Airbus cria vulnerabilidade a atrasos de entrega"},{i:"🔧",t:"Dependência de poucos provedores de MRO eleva custo e restringe manutenção"},{i:"⛽",t:"Fornecimento de combustível concentrado cria riscos de abastecimento"}],
+     factors:["Frota concentrada em poucos fabricantes","Contratos MRO sem alternativas","Fornecedores únicos de componentes críticos","Poder de negociação assimétrico"],
+     aten:["Contratos de longo prazo garantem prioridade","Relacionamento histórico com fabricantes","Escala combinada melhora poder de negociação"],
+     agra:["Backlog nos fabricantes em níveis históricos","Consolidação do mercado de MRO","Crise financeira enfraquece posição nas negociações"],
+     opor:["Escala permite renegociação de contratos","Diversificação de frota reduz concentração","Parceria de MRO pode ser ativo comercializável"]},
+    {id:"cad2",text:"Ruptura ou falha na cadeia de suprimentos críticos",
+     summary:"Interrupções na cadeia de peças aeronáuticas aumentam AOG, comprometem disponibilidade de frota e elevam custos operacionais.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:3,prob:3,
+     impacts:[{i:"🔩",t:"Falta de peças paralisa aeronaves (AOG) e reduz oferta operacional"},{i:"📉",t:"Aumento de AOG impacta receita, pontualidade e satisfação do passageiro"},{i:"🔄",t:"Dependência de importação amplia impacto de disruptions logísticas globais"}],
+     factors:["Disruptions globais de supply chain","Lead times longos de importação","Ausência de estoques estratégicos","Concentração geográfica de fornecedores"],
+     aten:["Equipe de supply chain dedicada","Acordos de consignação com fornecedores","Relacionamento com pool de peças da indústria"],
+     agra:["Crise financeira limita formação de estoques","Importação sujeita a câmbio e burocracia aduaneira","Escassez global de componentes de motor"],
+     opor:["Centralização de estoque no grupo reduz custo","Parceria com MRO regional elimina dependência de importação","Digitalização de supply chain melhora previsibilidade"]},
+    {id:"cad3",text:"Restrição de capacidade aeroportuária e infraestrutura",
+     summary:"Limitações de slots, congestionamento aeroportuário e infraestrutura defasada restringem o crescimento de oferta e pressionam custos e pontualidade.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:3,prob:3,
+     impacts:[{i:"🛫",t:"Congestionamento em aeroportos-chave limita crescimento e prejudica pontualidade"},{i:"🅿️",t:"Restrição de slots impede expansão de malha em rotas estratégicas"},{i:"💰",t:"Aumentos de tarifas aeroportuárias pressionam estrutura de custos"}],
+     factors:["Infraestrutura defasada (GRU, CGH, BOG)","Slots escassos em horários-pico","Dependência de concessões governamentais","Capacidade insuficiente de pátio e terminal"],
+     aten:["Portfolio de slots estabelecido em aeroportos-chave","Relacionamento com concessionárias","Aeroportos alternativos como contingência"],
+     agra:["Demanda supera expansão de capacidade","Novos entrantes disputam slots premium","Investimento público adiado por restrição fiscal"],
+     opor:["Parceria com concessionárias garante vantagem de longo prazo","Operação em aeroportos secundários abre mercados com menor custo","Advocacia setorial pode acelerar investimentos"]}
+  ]},
+  {num:"07",title:"Sistemas e Tecnologia",risks:[
+    {id:"tec1",text:"Falha em sistemas e plataformas críticas de negócio",
+     summary:"Indisponibilidade de sistemas como PSS, revenue management ou check-in paralisa operações e gera perdas imediatas de receita.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:4,prob:3,
+     impacts:[{i:"💻",t:"Indisponibilidade do PSS paralisa check-in, venda e boarding"},{i:"📉",t:"Falhas em revenue management impactam yield e precificação dinâmica"},{i:"😤",t:"Interrupções geram insatisfação de passageiros e danos reputacionais"}],
+     factors:["Sistemas legados com alta complexidade","Interdependência de múltiplos vendors","SLAs insuficientes com fornecedores","Subinvestimento em modernização"],
+     aten:["Contratos de suporte ativos","Equipes de TI dedicadas","Planos de contingência manual existentes"],
+     agra:["Sistemas legados fragilizam operação","Integração entre GOL e Avianca aumenta complexidade","Budget de TI limitado por restrição financeira"],
+     opor:["Modernização do PSS melhora conversão de vendas em 8-12%","Migração para cloud melhora resiliência","Integração de sistemas cria plataforma de valor"]},
+    {id:"tec2",text:"Incidente de cibersegurança ou violação de dados sensíveis",
+     summary:"Ataques cibernéticos ou vazamentos de dados expõem o grupo a sanções regulatórias, custos de resposta elevados e danos reputacionais severos.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:4,prob:3,
+     impacts:[{i:"🔐",t:"Vazamento de dados gera sanções da LGPD/GDPR e danos reputacionais"},{i:"💥",t:"Ataques ransomware podem paralisar operações por horas ou dias"},{i:"💸",t:"Custo de resposta a incidentes e litígios pode ser materialmente relevante"}],
+     factors:["Superfície de ataque ampliada por integração digital","Treinamento insuficiente de colaboradores","Ausência de SOC dedicado 24/7","Sistemas legados com vulnerabilidades"],
+     aten:["Programas de treinamento de segurança em curso","Parceiros de cibersegurança contratados","Planos de resposta a incidentes documentados"],
+     agra:["Volume de dados torna o grupo um alvo atraente","Múltiplos sistemas legados ampliam superfície de ataque","Colaboradores remotos aumentam exposição"],
+     opor:["SOC dedicado reduz tempo de detecção de dias para horas","Certificação ISO 27001 diferencia o grupo","Programa robusto reduz prêmio de seguro digital"]},
+    {id:"tec3",text:"Obsolescência tecnológica com perda de eficiência competitiva",
+     summary:"A defasagem tecnológica frente a concorrentes mais avançados eleva custos operacionais e reduz a capacidade analítica para decisões estratégicas.",
+     co:{abra:true,gol:true,avi:true,wam:false},imp:3,prob:3,
+     impacts:[{i:"🔄",t:"Concorrentes com tecnologia mais avançada entregam melhor experiência e eficiência"},{i:"💰",t:"Custos elevados por ausência de automação e otimização digital"},{i:"📊",t:"Capacidade analítica inferior prejudica precificação, malha e planejamento"}],
+     factors:["Ciclos de investimento tecnológico longos","Legado tecnológico profundo das OpCos","Escassez de talentos digitais","Velocidade de inovação setorial acelerada"],
+     aten:["Roadmap de modernização em desenvolvimento","Parcerias com startups de aviação","Liderança digital comprometida"],
+     agra:["Restrição financeira adia investimentos","Complexidade de sistemas legados torna migração cara","Talentos digitais preferem outros setores"],
+     opor:["IA em revenue management pode melhorar receita em 3-5%","Automação reduz custo com mão de obra","Plataforma digital integrada cria novo canal de receita"]}
+  ]},
+  {num:"08",title:"Segurança Operacional e Continuidade",risks:[
+    {id:"seg1",text:"Ocorrência de acidente ou incidente de segurança de voo",
+     summary:"Um acidente aeronáutico é o risco de maior magnitude para qualquer companhia aérea, com impacto imediato e duradouro sobre operações, reputação e existência da empresa.",
+     co:{abra:false,gol:true,avi:true,wam:true},imp:5,prob:1,
+     impacts:[{i:"✈️",t:"Acidente fatal resulta em paralisia operacional e potencial cancelamento de AOCs"},{i:"📉",t:"Colapso imediato da confiança do passageiro com queda abrupta de demanda"},{i:"⚖️",t:"Litígios de alta magnitude, multas e suspensão de certificados operacionais"}],
+     factors:["Robustez do SMS — Safety Management System","Manutenção preventiva em dia","Gestão de fadiga de tripulação","Qualidade dos processos de treinamento"],
+     aten:["Certificação IOSA ativa nas OpCos","SMS estruturado e cultura de segurança estabelecida","Histórico operacional com baixo índice de acidentes"],
+     agra:["Crise financeira pode pressionar manutenção e treinamento","Alta rotatividade aumenta risco operacional","Pressão por produtividade pode comprometer gestão de fadiga"],
+     opor:["Cultura de segurança de classe mundial é ativo de diferenciação","SMS digital melhora monitoramento e prevenção","Liderança em segurança fortalece relacionamento com reguladores"]},
+    {id:"seg2",text:"Falha na continuidade operacional em cenário de crise",
+     summary:"Ausência de planos de continuidade testados pode transformar eventos adversos em crises de maior magnitude, ampliando impactos financeiros e reputacionais.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:4,prob:2,
+     impacts:[{i:"🌪️",t:"Eventos extremos sem plano de resposta estruturado e testado"},{i:"💸",t:"Custo elevado de reassentamento de passageiros e penalidades contratuais"},{i:"🔄",t:"Recuperação lenta sem BCP testado amplifica o impacto financeiro e reputacional"}],
+     factors:["BCP não testado ou desatualizado","Dependência de infraestrutura concentrada","Ausência de acordos de interline emergencial","Contingência de frota insuficiente"],
+     aten:["Pandemia gerou aprendizados de continuidade","Planos de gestão de crise documentados","Relacionamento com outras companhias para interline"],
+     agra:["Restrição financeira limita recursos para contingência","Frota enxuta reduz flexibilidade operacional","Sistemas de TI não redundantes"],
+     opor:["BCP robusto é requisito para certificações premium","Resposta eficiente diferencia a marca","Simulações de crise identificam ineficiências corrigíveis"]},
+    {id:"seg3",text:"Vulnerabilidade de segurança física e patrimonial",
+     summary:"Falhas nos controles de segurança física em bases e aeroportos expõem ativos, passageiros e operações a riscos de acesso não autorizado e perdas patrimoniais.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:3,prob:2,
+     impacts:[{i:"🛡️",t:"Falhas de segurança física expõem ativos e passageiros a riscos"},{i:"📋",t:"Descumprimento de protocolos resulta em sanções das autoridades aeronáuticas"},{i:"💰",t:"Furtos, sabotagem ou vandalismo geram perdas patrimoniais relevantes"}],
+     factors:["Controle de acesso insuficiente em bases","Terceirização extensiva da segurança","Exposição em aeroportos regionais","Protocolos heterogêneos entre OpCos"],
+     aten:["Protocolos certificados pela ANAC e Aerocivil","Empresas especializadas em aviação contratadas","Câmeras e controles nas bases principais"],
+     agra:["Terceirização cria lacunas de controle","Aeroportos regionais com menor infraestrutura","Corte de custos pode comprometer segurança"],
+     opor:["Tecnologia biométrica reduz custo e aumenta eficiência","Padronização de protocolos melhora cobertura","Certificações abrem acesso a aeroportos premium"]}
+  ]},
+  {num:"09",title:"Pessoas e Capital Humano",risks:[
+    {id:"pes1",text:"Falha na atração e retenção de talentos e lideranças críticas",
+     summary:"A incapacidade de atrair e reter pilotos, engenheiros e lideranças compromete a qualidade operacional e a capacidade de execução estratégica.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:3,prob:4,
+     impacts:[{i:"🧠",t:"Perda de conhecimento crítico e capacidades distintivas em funções estratégicas"},{i:"💸",t:"Custo elevado de recrutamento, onboarding e curva de aprendizado de substitutos"},{i:"📉",t:"Deterioração da qualidade de execução em áreas-chave"}],
+     factors:["Mercado aquecido para pilotos e engenheiros","Remuneração abaixo do mercado","Instabilidade financeira afasta talentos","Cultura organizacional em transformação"],
+     aten:["Marcas reconhecidas no mercado de trabalho","Academia de pilotos e formação própria","Cultura de segurança forte como atrativo"],
+     agra:["Reestruturação associada à insegurança de emprego","Concorrentes internacionais recrutando no mercado","Déficit global de pilotos amplia poder de barganha"],
+     opor:["Proposta de valor revisada pode posicionar ABRA como employer of choice","Programas de desenvolvimento retêm talentos internos","Parceria com universidades cria pipeline de talentos"]},
+    {id:"pes2",text:"Ruptura de relações trabalhistas e paralisações operacionais",
+     summary:"Conflitos com sindicatos podem resultar em greves e paralisações com impacto imediato e severo na operação, receita e reputação das OpCos.",
+     co:{abra:false,gol:true,avi:true,wam:false},imp:4,prob:2,
+     impacts:[{i:"✊",t:"Greve de pilotos, comissários ou técnicos paralisa operações com impacto imediato"},{i:"📋",t:"Passivo trabalhista elevado compromete fluxo de caixa e credibilidade com sindicatos"},{i:"😤",t:"Cancelamentos em massa deterioram experiência e reputação das marcas"}],
+     factors:["Relação histórica tensa com sindicatos","Acordos coletivos com amplo escopo","Reestruturação financeira em curso","Gestão de pessoas em revisão cultural"],
+     aten:["Canais de diálogo com sindicatos estabelecidos","Acordos coletivos ativos que regulam a relação","Histórico de resolução sem greve geral"],
+     agra:["Recuperação judicial tensiona relação com trabalhadores","Redução de benefícios em reestruturação","Sentimento de insegurança amplifica demandas"],
+     opor:["Acordos de longo prazo reduzem incerteza trabalhista","Participação nos resultados cria alinhamento","Plano de carreira reduz conflitos por progressão"]},
+    {id:"pes3",text:"Ausência de plano de sucessão para posições-chave",
+     summary:"A falta de sucessores identificados para posições críticas cria fragilidade organizacional e risco de descontinuidade estratégica em saídas não planejadas.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:3,prob:3,
+     impacts:[{i:"🪑",t:"Saída não planejada de executivos-chave gera vácuo de liderança e descontinuidade"},{i:"🔄",t:"Dependência excessiva de indivíduos cria fragilidade organizacional estrutural"},{i:"📉",t:"Perda de confiança de investidores diante de instabilidade na liderança"}],
+     factors:["Mapa de sucessores não formalizado para C-level","Alta dependência de lideranças fundadoras","Pipeline de liderança insuficiente","Ausência de programas de mentoria"],
+     aten:["Equipe de liderança com diversidade de perfis","Programa de desenvolvimento em estruturação","Conselho ativo no succession planning"],
+     agra:["Lideranças-chave com alto valor de mercado","Instabilidade financeira reduz atratividade de posições","Holding jovem sem histórico de sucessão"],
+     opor:["Programa de sucessão é requisito de governança para IPO","Desenvolvimento interno reduz custo e tempo em 40%","Liderança distribuída reduz dependência de indivíduos"]}
+  ]},
+  {num:"10",title:"ESG, Reputação e Mercado de Capitais",risks:[
+    {id:"esg1",text:"Deterioração de reputação e confiança institucional",
+     summary:"Crises de reputação podem erodir a confiança de passageiros, investidores e reguladores, com impacto duradouro no valor das marcas do grupo.",
+     co:{abra:true,gol:true,avi:true,wam:false},imp:4,prob:3,
+     impacts:[{i:"📰",t:"Cobertura negativa recorrente na mídia afasta passageiros, parceiros e investidores"},{i:"🏛️",t:"Perda de credibilidade dificulta negociações regulatórias e novas concessões"},{i:"📉",t:"Erosão de brand equity reduz poder de precificação e fidelidade de clientes"}],
+     factors:["Histórico de crises operacionais e financeiras","Alta exposição a redes sociais","Gestão de crise predominantemente reativa","Multiplicidade de marcas com exposição independente"],
+     aten:["Marcas GOL e Avianca com reconhecimento consolidado","Time de comunicação nas OpCos","Programas de fidelidade sustentam base de clientes"],
+     agra:["Chapter 11 da GOL amplia exposição negativa","Redes sociais amplificam crises em tempo real","Múltiplas marcas multiplicam frentes de exposição"],
+     opor:["Gestão proativa pode reverter percepção negativa em 12-18 meses","Narrativa de recuperação bem construída atrai cobertura positiva","Excelência operacional transforma crise em prova de resiliência"]},
+    {id:"esg2",text:"Falha no cumprimento de compromissos ESG e de clima",
+     summary:"O não-cumprimento de metas ESG expõe o grupo a exclusão de portfólios de investidores, sanções e perda de acesso a capital sustentável.",
+     co:{abra:true,gol:true,avi:true,wam:true},imp:3,prob:3,
+     impacts:[{i:"🌿",t:"Descumprimento de metas de descarbonização expõe a sanções e exclusão de índices ESG"},{i:"💼",t:"Exclusão de portfólios ESG limita acesso a capital sustentável"},{i:"📋",t:"Exigências crescentes de disclosure ESG elevam custo de compliance"}],
+     factors:["Dependência estrutural de combustível fóssil (QAV)","SAF com custo alto e baixa disponibilidade","Metas net-zero sem roadmap detalhado","Pressão crescente de investidores por transparência"],
+     aten:["Modernização de frota melhora eficiência de combustível","Iniciativas de offset em implementação","Engajamento crescente na agenda climática (IATA)"],
+     agra:["Custo do SAF 3-5x superior ao QAV convencional","Metas IATA muito desafiadoras sem escala","Pressão de investidores ESG cresce mais rápido que adaptação"],
+     opor:["Green bonds oferecem custo de capital menor","Liderança em SAF na América Latina cria vantagem reputacional","Relatório ESG robusto amplia universo de investidores elegíveis"]},
+    {id:"esg3",text:"Perda de confiança de investidores e acesso a mercado de capitais",
+     summary:"A percepção negativa no mercado de capitais eleva o custo de financiamento, reduz o valuation e limita a capacidade de captar recursos para crescimento.",
+     co:{abra:true,gol:false,avi:false,wam:false},imp:4,prob:3,
+     impacts:[{i:"💰",t:"Dificuldade de captação a custo competitivo limita crescimento e refinanciamento"},{i:"📊",t:"Valuation deprimido reduz poder de negociação em M&A e estruturações financeiras"},{i:"🔍",t:"Escrutínio elevado exige padrões mais altos de governança e disclosure"}],
+     factors:["Complexidade da estrutura societária","Histórico de reestruturações financeiras nas OpCos","Disclosure e transparência insuficientes","Ausência de track record como grupo consolidado"],
+     aten:["Reestruturação melhora estrutura de capital","Tese de investimento tem mérito estratégico claro","Mercado de capitais com apetite para aviação em recuperação"],
+     agra:["Chapter 11 associa a marca ABRA a dificuldades","Ausência de histórico consolido dificulta valuation","Investidores internacionais com baixa familiaridade com o modelo"],
+     opor:["Conclusão do turnaround cria janela de captação favorável","Roadshow posiciona ABRA como consolidador regional","Programa de IR proativo cria cobertura de analistas"]}
+  ]}
+];
+
+// ═══════ RENDER GRID ══════════════════════════════════════════════════════
+function renderGrid(){
+  const g=document.getElementById('riskGrid');
+  THEMES.forEach(theme=>{
+    const d=document.createElement('div');
+    d.className='card';
+    d.innerHTML=`
+      <div class="card-head">
+        <div class="card-num">${theme.num} · ${theme.title.split(' ')[0].toUpperCase()}</div>
+        <div class="card-title">${theme.title}</div>
+      </div>
+      <div class="risks">
+        ${theme.risks.map(r=>`
+          <div class="risk"
+               onclick="openModal('${r.id}')"
+               onmouseenter="showTT(event,'${r.id}')"
+               onmouseleave="hideTT()">
+            <div class="risk-top">
+              <div class="risk-text">${r.text}</div>
+              <div class="co-chips">
+                <div class="co-chip abra ${r.co.abra?'active':''}">ABRA</div>
+                <div class="co-chip gol  ${r.co.gol ?'active':''}">GOL</div>
+                <div class="co-chip avi  ${r.co.avi ?'active':''}">AVI</div>
+                <div class="co-chip wam  ${r.co.wam ?'active':''}">WAM</div>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    g.appendChild(d);
+  });
+}
+
+// ═══════ TOOLTIP ══════════════════════════════════════════════════════════
+let ttT=null;
+const ttEl=document.getElementById('tt');
+
+function findRisk(id){
+  for(const t of THEMES){const r=t.risks.find(x=>x.id===id);if(r)return{risk:r,theme:t};}
+}
+
+function showTT(e,id){
+  clearTimeout(ttT);
+  const {risk,theme}=findRisk(id);
+  ttEl.innerHTML=`
+    <div class="tt-theme">${theme.num} · ${theme.title}</div>
+    <div class="tt-title">${risk.text}</div>
+    <div class="tt-body">${risk.summary}</div>
+    <div class="tt-cos">
+      <div class="tt-chip abra ${risk.co.abra?'active':''}">ABRA</div>
+      <div class="tt-chip gol  ${risk.co.gol ?'active':''}">GOL</div>
+      <div class="tt-chip avi  ${risk.co.avi ?'active':''}">Avianca</div>
+      <div class="tt-chip wam  ${risk.co.wam ?'active':''}">Wamos</div>
+    </div>
+    <div class="tt-hint">Clique para abrir a ficha executiva completa</div>`;
+  posTT(e);
+  ttEl.classList.add('show');
+}
+
+function posTT(e){
+  const pad=14,tw=285,th=190;
+  let x=e.clientX+pad, y=e.clientY+pad;
+  if(x+tw>window.innerWidth-8) x=e.clientX-tw-pad;
+  if(y+th>window.innerHeight-8) y=e.clientY-th-pad;
+  ttEl.style.left=x+'px'; ttEl.style.top=y+'px';
+}
+
+function hideTT(){ttT=setTimeout(()=>ttEl.classList.remove('show'),100)}
+
+document.addEventListener('mousemove',e=>{if(ttEl.classList.contains('show'))posTT(e)});
+
+// ═══════ OPEN MODAL ════════════════════════════════════════════════════════
+function openModal(id){
+  hideTT();
+  const {risk,theme}=findRisk(id);
+
+  document.getElementById('p-theme').textContent=`${theme.num} · ${theme.title}`;
+  document.getElementById('p-title').textContent=risk.text;
+
+  const CO_NAMES={abra:'ABRA',gol:'GOL',avi:'Avianca',wam:'Wamos'};
+  document.getElementById('p-cos').innerHTML=
+    Object.entries(CO_NAMES).map(([k,n])=>`
+      <div class="p-co ${k} ${risk.co[k]?'active':''}">
+        <div class="p-co-dot"></div>${n}
+      </div>`).join('');
+
+  document.getElementById('p-summary').textContent=risk.summary;
+
+  document.getElementById('p-impacts').innerHTML=risk.impacts
+    .map(x=>`<div class="impact-item"><div class="impact-icon">${x.i}</div><div>${x.t}</div></div>`).join('');
+
+  document.getElementById('p-factors').innerHTML=risk.factors
+    .map(f=>`<div class="factor-item">${f}</div>`).join('');
+
+  document.getElementById('p-aaa').innerHTML=`
+    <div style="margin-bottom:12px">
+      <div class="aaa-sublabel aten">▼ Atenuantes</div>
+      <div class="aaa-list">${risk.aten.map(x=>`<div class="aaa-item aten">${x}</div>`).join('')}</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="aaa-sublabel agra">▲ Agravantes</div>
+      <div class="aaa-list">${risk.agra.map(x=>`<div class="aaa-item agra">${x}</div>`).join('')}</div>
+    </div>
+    <div>
+      <div class="aaa-sublabel opor">◆ Oportunidades</div>
+      <div class="aaa-list">${risk.opor.map(x=>`<div class="aaa-item opor">${x}</div>`).join('')}</div>
+    </div>`;
+
+  document.getElementById('p-heatmap').innerHTML=buildHeatmap(risk.imp,risk.prob);
+
+  const ov=document.getElementById('overlay');
+  ov.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+renderGrid();
+</script>
+</body>
+</html>
